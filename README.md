@@ -1,4 +1,4 @@
-# Synapse Flow — Multi-Agent RAG & SQL Assistant
+# 🧠 Synapse Flow — Multi-Agent RAG & SQL Assistant
 
 [![Python](https://img.shields.io/badge/Python-3.13+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -15,7 +15,7 @@
 
 ---
 
-## Implementation Status
+## 📊 Implementation Status
 
 | Feature / Module | Status | Details |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture
 
 The LangGraph state machine in `app/core/graph.py` compiles a `StateGraph(AgentState)` with an in-memory `MemorySaver` checkpointer keyed by `thread_id`.
 
@@ -52,24 +52,24 @@ flowchart TD
 
 ---
 
-## Core Components
+## ⚙️ Core Components
 
-### 1. FastAPI Backend (`app/main.py` & `app/schemas/api_model.py`)
+### 🚀 1. FastAPI Backend (`app/main.py` & `app/schemas/api_model.py`)
 - **`GET /health`**: Lightweight liveness probe returning `{"status": "ok"}`.
 - **`POST /chat`**: Validates `ChatRequest`, constructs `initial_state`, invokes `agent_graph.ainvoke(initial_state, config={"configurable": {"thread_id": payload.thread_id}})`, and returns `ChatResponse` (`thread_id`, `route_taken`, `final_answer`, `sql_query`).
 
-### 2. Hybrid Retrieval (`app/services/retriver.py`)
+### 🔍 2. Hybrid Retrieval (`app/services/retriver.py`)
 `hybrid_retriver(query, bot_id="default", top_k=4)` combines dense vector search and lexical keyword matching:
 - **Dense Search**: Queries the bot's ChromaDB collection (`bot_{bot_id}`) via `similarity_search(query, k=10)`.
 - **Sparse Search (`BM25Okapi`)**: Fetches stored documents and metadata from the Chroma collection, tokenizes text, scores with `BM25Okapi`, and retains chunks with positive relevance scores.
 - **Reciprocal Rank Fusion (RRF)**: Fuses dense and sparse rankings using `1.0 / (60 + rank + 1)` and selects the top candidates before returning the top `top_k` results.
 
-### 3. Document Ingestion (`app/services/ingestion.py`)
+### 📄 3. Document Ingestion (`app/services/ingestion.py`)
 - `injest_file(file_path, bot_id="default")` loads `.pdf` (`PyPDFLoader`), `.docx` (`Docx2txtLoader`), and `.txt` / `.md` (`TextLoader`, UTF-8).
 - Splits documents using `RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=150)`.
 - Attaches `source`, `bot_id`, and `chunk_id` metadata and persists chunks into a bot-isolated ChromaDB collection (`bot_{bot_id}`) at `CHROMA_PERSIST_DIR` (`./chroma.db`).
 
-### 4. Read-Only SQL Pipeline (`app/agents/sql_agent.py` & `app/services/db_connector.py`)
+### 🗄️ 4. Read-Only SQL Pipeline (`app/agents/sql_agent.py` & `app/services/db_connector.py`)
 - **Connection Pooling**: `get_db_engine(db_uri)` caches SQLAlchemy engines with `pool_pre_ping=True` and validates connectivity with `SELECT 1`.
 - **Schema Introspection**: `get_schema_summary(db_uri)` inspects table names, column names, and column types for the LLM prompt.
 - **Query Generation & Retry**: `sql_agent_node` prompts the `smart` model for a single raw `SELECT` query, executes it, and performs 1 automated retry with the database error message if execution fails.
@@ -77,7 +77,7 @@ flowchart TD
 
 ---
 
-## NVIDIA NIM Integration
+## ⚡ NVIDIA NIM Integration
 
 Synapse Flow integrates **NVIDIA NIM hosted inference APIs** (`https://integrate.api.nvidia.com/v1`) through LangChain's native `ChatNVIDIA` integration (`langchain-nvidia-ai-endpoints`), initialized centrally in `get_llm()` (`app/core/llm.py`) alongside Groq (`groq`) and Google Gemini (`google_genai`):
 
@@ -91,9 +91,9 @@ Synapse Flow integrates **NVIDIA NIM hosted inference APIs** (`https://integrate
 
 ---
 
-## Project Structure & Supported Integrations
+## 📁 Project Structure & Supported Integrations
 
-### Repository Tree
+### 🌳 Repository Tree
 
 ```text
 synapse-flow/
@@ -141,12 +141,12 @@ synapse-flow/
 └── uv.lock
 ```
 
-### Supported Document Formats (`app/services/ingestion.py`)
+### 📑 Supported Document Formats (`app/services/ingestion.py`)
 - `.pdf` (`PyPDFLoader`)
 - `.docx` (`Docx2txtLoader`)
 - `.txt`, `.md` (`TextLoader`, UTF-8)
 
-### Default Models & Vector Settings (`app/config.py`)
+### 🤖 Default Models & Vector Settings (`app/config.py`)
 
 | Setting | Default Value |
 | :--- | :--- |
@@ -162,21 +162,21 @@ synapse-flow/
 
 ---
 
-## Setup & Installation
+## 🛠️ Setup & Installation
 
-### Prerequisites
+### 📋 Prerequisites
 - Python **3.13+** (`.python-version` is set to `3.13`)
 - [uv](https://docs.astral.sh/uv/) package manager
 
-### 1. Clone & Install Dependencies
+### 📥 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/aadibrly/synapse-flow.git
+git clone [https://github.com/aadibrly/synapse-flow.git](https://github.com/aadibrly/synapse-flow.git)
 cd synapse-flow
 uv sync
 ```
 
-### 2. Configure Environment Variables
+### 🔑 2. Configure Environment Variables
 
 Create a `.env` file in the project root based on `.env.examples` (never commit real API keys):
 
@@ -190,7 +190,7 @@ LANGCHAIN_API_KEY=your_langsmith_key_here
 LANGCHAIN_PROJECT=synapse-flow
 ```
 
-### 3. Run the FastAPI Backend
+### 🖥️ 3. Run the FastAPI Backend
 
 ```bash
 uv run uvicorn app.main:app --reload 
@@ -199,7 +199,7 @@ uv run uvicorn app.main:app --reload
 Interactive Swagger API documentation is available at:
 - **Swagger UI**: `http://localhost:8000/docs`
 
-### 4. Run the Streamlit Frontend
+### 🎨 4. Run the Streamlit Frontend
 
 In a separate terminal:
 
@@ -209,9 +209,9 @@ uv run streamlit run ui/streamlit_app.py
 
 ---
 
-## API Documentation
+## 📡 API Documentation
 
-### `GET /health`
+### 💚 `GET /health`
 
 Returns service liveness status.
 
@@ -222,7 +222,7 @@ Returns service liveness status.
 }
 ```
 
-### `POST /chat`
+### 💬 `POST /chat`
 
 Invokes the LangGraph multi-agent workflow for a given query and `thread_id`.
 
@@ -265,7 +265,7 @@ curl -X POST "http://localhost:8000/chat" \
 
 ---
 
-## Future Improvements
+## 🗺️ Future Improvements
 
 - Add a FastAPI document upload endpoint (`POST /ingest`) and Streamlit file uploader wired to `injest_file()`.
 - Wire a dedicated LangGraph `ToolNode` into `app/core/graph.py` to execute `web_search`, `calculator`, and `get_current_datetime`.
@@ -275,6 +275,6 @@ curl -X POST "http://localhost:8000/chat" \
 
 ---
 
-## License
+## 📜 License
 
 This project is licensed under the [MIT License](LICENSE).
