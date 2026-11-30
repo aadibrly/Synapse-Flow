@@ -63,10 +63,10 @@ def get_llm(role:str ='smart', provider:str ='groq',
         return init_chat_model(
             model=choosen_model,
             model_provider="google_genai",
-            api_key=settings.GOOGLE_API_KEY,
+            api_key=settings.GEMINI_API_KEY,
             temperature=temperature
             )
-    
+
     if not settings.GROQ_API_KEY:
                 raise ModelUnavailError(f"GROQ_API_KEY is missing in .env")
     
