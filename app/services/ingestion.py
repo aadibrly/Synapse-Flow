@@ -29,9 +29,9 @@ def injest_file(file_path:str, bot_id:str = 'default')-> int:
 
     if ext == '.pdf':
         loader = PyPDFLoader(str(path))
-    if ext == '.docx':
+    elif ext == '.docx':
         loader = Docx2txtLoader(str(path))
-    if ext in {".txt", ".md"}:
+    elif ext in {".txt", ".md"}:
         loader = TextLoader(str(path), encoding="utf-8")
     else:
         raise ValueError(f"Unsupported file type: {ext}")
