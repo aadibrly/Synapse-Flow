@@ -6,7 +6,7 @@ class ChatRequest(BaseModel):
     thread_id : str= Field(default="default_session", description="Conversation session ID for memory")
     bot_id : str = Field(default="default_bot", description="Identifier for the bot configuration")
     system_prompt : Optional[str] = Field(default = None, description="Optional custom system prompt override")
-    provider: str = Field(default="groq", description="Optional custom system prompt override")
+    provider: str = Field(default="groq", description="LLM provider to use (e.g., groq, nvidia, google, openrouter)")
     model_override : Optional[str] = Field(default=None, description="Specific model name override")
     active_tool: list[str] = Field(default_factory=list, description="List of enabled tool names")
     db_uri: Optional[str] = Field(default=None, description="SQLAlchemy database URI for SQL queries")

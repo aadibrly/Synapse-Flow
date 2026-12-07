@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: Optional[str] = None
     NVIDIA_API_KEY: Optional[str] = None
 
-    LANGCHAIN_TRACING_V2: bool = "True"
+    LANGCHAIN_TRACING_V2: bool = True
     LANGCHAIN_API_KEY: str = ""
     LANGCHAIN_PROJECT: str = "multi-agent-rag"
 
